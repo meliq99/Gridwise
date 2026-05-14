@@ -1,0 +1,72 @@
+```mermaid
+flowchart TB
+    subgraph FE["🖥️ Frontend Client (React/Vite - localhost:5173)"]
+        FE1[Usuario: Crear/Configurar Simulación]
+        FE2[Usuario: Agregar Medidor Eléctrico]
+        FE3[Usuario: Agregar Dispositivos con Algoritmos]
+        FE4[Usuario: Iniciar Publisher]
+        FE5[Cliente WebSocket/MQTT<br/>Suscribirse a test/mqtt]
+        FE6[Dashboard: Mostrar Consumo en Tiempo Real]
+    end
+
+    subgraph API["⚡ FastAPI Backend (Puerto 8000)"]
+        API1[POST /simulations/]
+        API2[POST /settings/devices]
+        API3[POST /device-simulation/]
+        API4[POST /publisher/{id}/start]
+    end
+
+    subgraph LOOP["🔄 Bucle de Publicación (cada 2s)"]
+        L1[get_current_simulation]
+        L2[get_current_electric_meter]
+        L3[get_current_device_simulations]
+        L4[calculate_consumption]
+        L5[execute_custom_simulation<br/>Algoritmos por dispositivo]
+        L6[watts_to_unit<br/>Convertir a unidad de salida]
+        L7[DataModel + mqtt_service.publish]
+    end
+
+    subgraph EXT["Servicios Externos"]
+        RABBIT[RabbitMQ MQTT Broker<br/>Puerto 1883/15675<br/>Topic: test/mqtt]
+        DB[(SQLite data.db)]
+    end
+
+    %% Flujo de configuración
+    FE1 -->|HTTP REST| API1
+    FE2 -->|HTTP REST| API2
+    FE3 -->|HTTP REST| API3
+    API1 --> DB
+    API2 --> DB
+    API3 --> DB
+
+    %% Inicio del publisher
+    FE4 -->|HTTP REST| API4
+    API4 -->|Background Task| LOOP
+
+    %% Bucle interno
+    L1 --> L2 --> L3 --> L4
+    L4 --> L5
+    L5 --> L6 --> L7
+    L1 --> DB
+    L2 --> DB
+    L3 --> DB
+    L5 --> DB
+
+    %% Publicación MQTT
+    L7 --> RABBIT
+
+    %% Frontend recibe datos
+    RABBIT -->|WebSocket/MQTT<br/>Datos en tiempo real| FE5
+    FE5 --> FE6
+
+    %% Estilo
+    classDef frontend fill:#e3f2fd,stroke:#1565c0
+    classDef api fill:#f3e5f5,stroke:#7b1fa2
+    classDef loop fill:#e8f5e9,stroke:#2e7d32
+    classDef ext fill:#fff3e0,stroke:#e65100
+
+    class FE1,FE2,FE3,FE4,FE5,FE6 frontend
+    class API1,API2,API3,API4 api
+    class L1,L2,L3,L4,L5,L6,L7 loop
+    class RABBIT,DB ext
+```

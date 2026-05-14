@@ -1,0 +1,119 @@
+```mermaid
+flowchart TD
+    %% Frontend Layer
+    subgraph "Frontend Client"
+        A[React/Vite App<br/>localhost:5173]
+        B[User Interface<br/>Dashboard & Forms]
+        C[WebSocket/MQTT Client<br/>Real-time Updates]
+    end
+
+    %% API Gateway Layer
+    subgraph "FastAPI Backend (Port 8000)"
+        D[FastAPI Application<br/>main.py]
+        E[CORS Middleware<br/>Security Headers]
+        F[Authentication Layer<br/>Future Implementation]
+    end
+
+    %% Router Layer
+    subgraph "API Routers"
+        G1[Settings Router<br/>/settings/*<br/>Device Management]
+        G2[Simulation Router<br/>/simulations/*<br/>Simulation Control]
+        G3[Data Router<br/>/data/*<br/>Real-time Data]
+        G4[Device Simulation Router<br/>/device-simulations/*<br/>Device Logic]
+        G5[Publisher Router<br/>/publisher/*<br/>MQTT Publishing]
+        G6[Algorithms Router<br/>/algorithms/*<br/>Consumption Algorithms]
+        G7[OCR Router<br/>/ocr/*<br/>Image Processing]
+        G8[Simulation Data Router<br/>/simulation-data/*<br/>Historical Data]
+    end
+
+    %% Service Layer
+    subgraph "Business Services"
+        H1[Settings Service<br/>Device Templates]
+        H2[Simulation Service<br/>Simulation Management]
+        H3[MQTT Service<br/>Message Publishing]
+        H4[Device Simulation Service<br/>Device Behavior]
+        H5[Publisher Service<br/>Data Broadcasting]
+        H6[Algorithms Service<br/>Consumption Logic]
+        H7[OCR Service<br/>Gemini AI Integration]
+        H8[Simulation Data Service<br/>Data Storage]
+    end
+
+    %% Data Layer
+    subgraph "Data & Storage"
+        I1[(SQLite Database<br/>medidor.db)]
+        I2[SQLModel ORM<br/>Data Models]
+        I3[Encryption Utils<br/>API Key Security]
+    end
+
+    %% External Services
+    subgraph "External Services"
+        J1[Gemini AI API<br/>Google Cloud<br/>OCR Processing]
+        J2[RabbitMQ MQTT Broker<br/>Message Queue<br/>Port 1883/5672]
+        J3[WebSocket Connections<br/>Real-time Updates]
+    end
+
+    %% Infrastructure
+    subgraph "Infrastructure"
+        K1[Docker Container<br/>Python 3.11]
+        K2[Docker Compose<br/>Service Orchestration]
+        K3[Health Checks<br/>Service Monitoring]
+    end
+
+    %% Flow Connections
+    A -->|HTTP/REST API<br/>JSON Requests| D
+    A -->|WebSocket/MQTT<br/>Real-time Data| C
+    C -->|Subscribe/Publish| J2
+
+    D -->|Route Requests| G1
+    D -->|Route Requests| G2
+    D -->|Route Requests| G3
+    D -->|Route Requests| G4
+    D -->|Route Requests| G5
+    D -->|Route Requests| G6
+    D -->|Route Requests| G7
+    D -->|Route Requests| G8
+
+    G1 -->|Business Logic| H1
+    G2 -->|Business Logic| H2
+    G3 -->|Business Logic| H3
+    G4 -->|Business Logic| H4
+    G5 -->|Business Logic| H5
+    G6 -->|Business Logic| H6
+    G7 -->|Business Logic| H7
+    G8 -->|Business Logic| H8
+
+    H1 -->|CRUD Operations| I1
+    H2 -->|CRUD Operations| I1
+    H3 -->|MQTT Publishing| J2
+    H4 -->|CRUD Operations| I1
+    H5 -->|Data Broadcasting| J3
+    H6 -->|CRUD Operations| I1
+    H7 -->|OCR Processing| J1
+    H8 -->|Data Storage| I1
+
+    H7 -->|Decrypt API Keys| I3
+    I2 -->|Database Access| I1
+
+    K1 -->|Container Runtime| D
+    K2 -->|Service Management| K1
+    K2 -->|Service Management| J2
+    K3 -->|Monitor Services| D
+    K3 -->|Monitor Services| J2
+
+    %% Styling
+    classDef frontend fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef backend fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef services fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef data fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef external fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef infra fill:#f3e5f5,stroke:#bf360c,stroke-width:2px
+
+    class A,B,C frontend
+    class D,E,F backend
+    class G1,G2,G3,G4,G5,G6,G7,G8 backend
+    class H1,H2,H3,H4,H5,H6,H7,H8 services
+    class I1,I2,I3 data
+    class J1,J2,J3 external
+    class K1,K2,K3 infra
+```</content>
+<parameter name="filePath">c:\Users\memit\Documents\BackendThesis\architecture_diagram.md

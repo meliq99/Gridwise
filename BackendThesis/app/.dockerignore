@@ -1,0 +1,18 @@
+# Runtime data — should not be baked into the image
+data.db
+latency_metrics.csv
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment files
+.env
+.env.*
+
+# Dev/test artifacts
+*.log
+.pytest_cache/
+.coverage
